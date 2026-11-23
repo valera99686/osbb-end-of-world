@@ -12,6 +12,20 @@
 const path = require('node:path');
 const { launch, sleep, closeAll } = require('./cdp.cjs');
 const { veteran } = require('./profile.cjs');
+const G = require('../../.test-build/gallery.js');
+const D = require('../../.test-build/data.js');
+
+// A profile that has held some modules and met some of the enemies and two
+// leaders, so that the gallery has something to show besides silhouettes.
+const SEEN = {
+  seen: D.ITEMS.slice(0, 34).map((i) => i.id),
+  met: [
+    ...G.ENEMY_KEYS.slice(0, 12),
+    G.LEADERS[0].boss.key,
+    G.LEADERS[0].mini.key,
+    G.LEADERS[1].boss.key,
+  ],
+};
 
 const URL = process.env.OSBB_URL || 'http://127.0.0.1:5180/';
 const OUT = path.resolve(process.env.OUT || 'docs/guide/img');
@@ -85,7 +99,7 @@ async function solo() {
 
   // Then a veteran: everything the guide shows.
   p = await launch(9502, 1280, 800);
-  await load(p, veteran());
+  await load(p, veteran(SEEN));
   await step('hub', async () => {
     await p.eval('window.scrollTo(0,0)');
     await p.fullShot(out('01-hub.jpg'));
@@ -130,9 +144,9 @@ async function solo() {
     await esc(p);
     await sleep(500);
   });
-  for (const [btn, file] of [
+  for (const [btn, file, more] of [
     ['Майстерня', '07-workshop.jpg'],
-    ['Кодекс', '08-codex.jpg'],
+    ['Галерея', '08-gallery.jpg', ['Вороги', '08-gallery-enemies.jpg']],
     ['Досягнення', '08-achievements.jpg'],
     ['Статистика', '08-stats.jpg'],
   ])
@@ -141,6 +155,11 @@ async function solo() {
       await p.click(btn, 'button.text-button');
       await sleep(1000);
       await p.shot(out(file));
+      if (more) {
+        await p.click(more[0], '[role=tab]');
+        await sleep(1500);
+        await p.shot(out(more[1]));
+      }
       await p.click('Головне меню|Назад', 'button');
       await sleep(800);
     });

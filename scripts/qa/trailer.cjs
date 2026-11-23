@@ -11,7 +11,7 @@
 //   NARRATION=narration-eleven node scripts/qa/trailer.cjs edit   (OUT/osbb-trailer-voiced.mp4)
 // PERK_HOLD=4200 (capture) keeps the perk draft open longer; PERK_AT=<s> (edit) is where it
 // opens in raw/run.mp4.
-// Takes: prologue, run, boss, howto, house, duo, online, shop, party and the four leaders
+// Takes: prologue, run, boss, howto, house, duo, online, shop, gallery, party and the four leaders
 // (leader-commandant, leader-signalman, leader-architect, leader-chronarch). OUT defaults to ./trailer-out.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -220,6 +220,15 @@ const TAKES = {
     await sleep(1200);
     await both((p) => p.click('По мережі', 'button.play-mode'));
     await sleep(1500);
+    // Each player writes the name the others will see.
+    const nick = (pg, v) =>
+      pg.eval(
+        `(()=>{const i=document.querySelector('.nick-field input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i, ${JSON.stringify(v)}); i.dispatchEvent(new Event('input',{bubbles:true})); 0})()`,
+      );
+    await nick(host, 'Голова ОСББ');
+    await sleep(900);
+    await nick(guest, 'Котик');
+    await sleep(900);
     // Two pages filmed at once are slow for the lockstep that waits for the slower one:
     // the host counts the fight alone.
     await host.eval(`document.querySelector('.online-more')?.setAttribute('open', '')`);
@@ -288,6 +297,39 @@ const TAKES = {
     await guest.eval(`document.querySelector('.guest-room button.item-card:not([disabled])')?.click(); 0`);
     await sleep(3000);
     await Promise.all([finish(host, 'online-host'), finish(guest, 'online-guest')]);
+  },
+  // The gallery of what the player has held and met: the four tabs.
+  async gallery() {
+    const G = require('../../.test-build/gallery.js');
+    const D = require('../../.test-build/data.js');
+    const F = require('../../.test-build/furniture.js');
+    const p = await open({
+      scenesSeen: ['prologue', 'origins', 'arrival-0'],
+      seen: [...D.ITEMS.slice(0, 44).map((i) => i.id), ...F.FURNITURE.slice(0, 16).map((f) => f.id)],
+      met: [
+        ...G.ENEMY_KEYS.slice(0, 14),
+        G.LEADERS[0].boss.key,
+        G.LEADERS[0].mini.key,
+        G.LEADERS[1].boss.key,
+        G.LEADERS[1].mini.key,
+      ],
+    });
+    await rec(p, 'gallery');
+    await sleep(1400);
+    await p.click('Галерея', 'button.text-button');
+    await sleep(2600);
+    await scroll(p, 520, 2200);
+    await sleep(700);
+    await scroll(p, 0, 1200);
+    await p.click('Меблі', '[role=tab]');
+    await sleep(2400);
+    await p.click('Вороги', '[role=tab]');
+    await sleep(2600);
+    await scroll(p, 420, 2200);
+    await sleep(500);
+    await p.click('Боси й мінібоси', '[role=tab]');
+    await sleep(3400);
+    await finish(p, 'gallery');
   },
   // The demo shop of the main menu (nothing is sold): the button, the cards, the honest
   // verdict of a purchase.
@@ -420,6 +462,9 @@ const TEAL = '0x6CBFAC';
 const LEAD = 0.7; // silence before the first word
 const GAP = 0.3; // between two blocks
 const TAIL = 2.8; // after the last word: the end card stays
+// Where in the block b7 each of the five numbers is said (a share of its length): the
+// numbers on the screen come at these moments.
+const SAID = (process.env.SAID || '0.02,0.1,0.245,0.35,0.51').split(',').map(Number);
 
 function edit() {
   const { execFileSync } = require('node:child_process');
@@ -464,10 +509,12 @@ function edit() {
     { id: 'perk', src: 'run', ss: Number(process.env.PERK_AT) || 29.8, a: cut.b5, b: part('b5', 'b10', 0.45) },
     { id: 'boss', src: 'boss', ss: 1.0, a: part('b5', 'b10', 0.45), b: cut.b10 },
     // b10, the bosses' tricks: four leaders, a few seconds of each (LEADER_*: the second of its clip).
-    { id: 'leaderA', src: 'leader-commandant', ss: Number(process.env.LEADER_A) || 5, a: cut.b10, b: part('b10', 'b6', 0.24) },
-    { id: 'leaderB', src: 'leader-signalman', ss: Number(process.env.LEADER_B) || 5, a: part('b10', 'b6', 0.24), b: part('b10', 'b6', 0.5) },
-    { id: 'leaderC', src: 'leader-architect', ss: Number(process.env.LEADER_C) || 12, a: part('b10', 'b6', 0.5), b: part('b10', 'b6', 0.76) },
-    { id: 'leaderD', src: 'leader-chronarch', ss: Number(process.env.LEADER_D) || 14, a: part('b10', 'b6', 0.76), b: cut.b6 },
+    { id: 'leaderA', src: 'leader-commandant', ss: Number(process.env.LEADER_A) || 5, a: cut.b10, b: part('b10', 'b11', 0.24) },
+    { id: 'leaderB', src: 'leader-signalman', ss: Number(process.env.LEADER_B) || 5, a: part('b10', 'b11', 0.24), b: part('b10', 'b11', 0.5) },
+    { id: 'leaderC', src: 'leader-architect', ss: Number(process.env.LEADER_C) || 12, a: part('b10', 'b11', 0.5), b: part('b10', 'b11', 0.76) },
+    { id: 'leaderD', src: 'leader-chronarch', ss: Number(process.env.LEADER_D) || 14, a: part('b10', 'b11', 0.76), b: cut.b11 },
+    // b11, the gallery: what has been seen stays there (take `gallery`).
+    { id: 'gallery', src: 'gallery', ss: Number(process.env.GALLERY_AT) || 0.6, a: cut.b11, b: cut.b6 },
     { id: 'duo', src: 'duo', ss: 8, a: cut.b6, b: part('b6', 'b7', 0.24) },
     { id: 'online', kind: 'split', a: part('b6', 'b7', 0.24), b: part('b6', 'b7', 0.56) },
     // Four in a room: the host's screen with three guests (take `party`: PARTY_A the room, PARTY_B the fight).
@@ -545,10 +592,10 @@ function edit() {
       const i = input('run', 1.0, s.d);
       let chain = `[${i}:v]${norm},boxblur=22:6,eq=brightness=-0.32:saturation=0.8`;
       chain += ',' + dt('Усе це вже в грі', `fontsize=60:fontcolor=${TEAL}:x=(w-text_w)/2:y=190:alpha='min(1,t/0.5)'`);
-      // The numbers come as they are said: nine heroes, fifty-five items, four endings, 650 lines.
-      const said = [['9', 'героїв', 0.02], ['55', 'предметів', 0.2], ['4', 'кінцівки', 0.47], ['650', 'озвучених реплік', 0.62]];
+      // The numbers come as they are said: nine heroes, 110 items, 40 perks, four endings, 650 lines.
+      const said = [['9', 'героїв', SAID[0]], ['110', 'предметів', SAID[1]], ['40', 'перків', SAID[2]], ['4', 'кінцівки', SAID[3]], ['650', 'озвучених реплік', SAID[4]]];
       said.forEach(([n, label, f], j) => {
-        const cx = 240 + 480 * j;
+        const cx = 250 + 355 * j;
         const t0 = (f * B.b7.dur + (B.b7.start - s.start)).toFixed(2);
         const a = `alpha='min(1,max(0,(t-${t0})/0.45))'`;
         chain += ',' + dt(n, `fontsize=190:fontcolor=${AMBER}:x=${cx}-text_w/2:y='420+50*(1-min(1,max(0,(t-${t0})/0.45)))':${a}`);
@@ -667,13 +714,13 @@ function edit() {
     filters.push(`${chain},aformat=channel_layouts=stereo,adelay=${ms(when)}|${ms(when)}[sx${n}]`);
     sfx.push(`[sx${n}]`);
   };
-  for (const id of ['b2', 'b3', 'b4', 'b5', 'b10', 'b6', 'b7', 'b9', 'b8'])
+  for (const id of ['b2', 'b3', 'b4', 'b5', 'b10', 'b11', 'b6', 'b7', 'b9', 'b8'])
     addSfx('anoisesrc=d=0.7:c=pink:r=48000:a=0.9,highpass=f=500,lowpass=f=7500,afade=t=in:st=0:d=0.35,afade=t=out:st=0.35:d=0.35,volume=0.32', cut[id] - 0.35);
   // The hit on "А потім світ закінчився!" and on the end card.
   const hit = 'sine=f=52:d=1.1:r=48000,afade=t=out:st=0.02:d=1.05,volume=1.5';
   addSfx(hit, B.b2.start - 0.02);
   addSfx(hit, B.b8.start + 0.4);
-  for (const f of [0.02, 0.2, 0.47, 0.62])
+  for (const f of SAID)
     addSfx('sine=f=1320:d=0.1:r=48000,afade=t=out:st=0:d=0.1,volume=0.3', B.b7.start + f * B.b7.dur);
   filters.push(`${sfx.join('')}amix=inputs=${sfx.length}:normalize=0:dropout_transition=0[sfx]`);
   // The music sits under the voice and gives way to it.

@@ -498,12 +498,12 @@ function edit() {
     { id: 'story2', src: 'prologue', ss: 6.6, a: part('b1', 'b2', 0.5), b: cut.b2, kind: 'push' },
     { id: 'hub', src: 'run', ss: 0.8, a: cut.b2, b: part('b2', 'b3', 0.42) },
     { id: 'fightA', src: 'run', ss: 19.5, a: part('b2', 'b3', 0.42), b: part('b2', 'b3', 0.74) },
-    { id: 'fightA2', src: 'run', ss: 40, a: part('b2', 'b3', 0.74), b: cut.b3 },
+    { id: 'fightA2', src: 'run', ss: Number(process.env.FIGHT_A2) || 40, a: part('b2', 'b3', 0.74), b: cut.b3 },
     // How to play: the map, then the fight with the keys named on the screen.
     { id: 'map', src: 'howto', ss: 0.3, a: cut.b3, b: part('b3', 'b4', 0.36) },
     { id: 'howto', src: 'howto', ss: 6.0, a: part('b3', 'b4', 0.36), b: cut.b4, keys: true },
     { id: 'house', src: 'house', ss: 1.5, a: cut.b4, b: part('b4', 'b5', 0.55) },
-    { id: 'fightC', src: 'run', ss: 44, a: part('b4', 'b5', 0.55), b: cut.b5 },
+    { id: 'fightC', src: 'run', ss: Number(process.env.FIGHT_C) || 44, a: part('b4', 'b5', 0.55), b: cut.b5 },
     // PERK_AT: the second of raw/run.mp4 where the perk draft opens (it moves with the
     // fight: look at a contact sheet of the clip after a new capture).
     { id: 'perk', src: 'run', ss: Number(process.env.PERK_AT) || 29.8, a: cut.b5, b: part('b5', 'b10', 0.45) },
@@ -515,7 +515,7 @@ function edit() {
     { id: 'leaderD', src: 'leader-chronarch', ss: Number(process.env.LEADER_D) || 14, a: part('b10', 'b11', 0.76), b: cut.b11 },
     // b11, the gallery: what has been seen stays there (take `gallery`).
     { id: 'gallery', src: 'gallery', ss: Number(process.env.GALLERY_AT) || 0.6, a: cut.b11, b: cut.b6 },
-    { id: 'duo', src: 'duo', ss: 8, a: cut.b6, b: part('b6', 'b7', 0.24) },
+    { id: 'duo', src: 'duo', ss: Number(process.env.DUO_AT) || 8, a: cut.b6, b: part('b6', 'b7', 0.24) },
     { id: 'online', kind: 'split', a: part('b6', 'b7', 0.24), b: part('b6', 'b7', 0.56) },
     // Four in a room: the host's screen with three guests (take `party`: PARTY_A the room, PARTY_B the fight).
     { id: 'partyA', src: 'party', ss: Number(process.env.PARTY_A) || 15.5, a: part('b6', 'b7', 0.56), b: part('b6', 'b7', 0.7) },
@@ -569,7 +569,8 @@ function edit() {
     labels.push(out);
     if (s.kind === 'split') {
       const parts = [0.45, 0.28, 0.27].map((f) => f * s.d);
-      const begin = [3.5, 37.0, 52.0];
+      // ONLINE_AT: where in raw/online-*.mp4 each of the three pieces starts (the room, the list, the fight).
+      const begin = (process.env.ONLINE_AT || '3.5,37,52').split(',').map(Number);
       const sides = ['online-host', 'online-guest'].map((src, side) => {
         const pieces = parts.map((d, j) => {
           const i = input(src, begin[j], d);

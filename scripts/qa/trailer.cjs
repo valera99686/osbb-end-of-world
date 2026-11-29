@@ -462,9 +462,9 @@ const TEAL = '0x6CBFAC';
 const LEAD = 0.7; // silence before the first word
 const GAP = 0.3; // between two blocks
 const TAIL = 2.8; // after the last word: the end card stays
-// Where in the block b7 each of the five numbers is said (a share of its length): the
+// Where in the block b7 each of the six numbers is said (a share of its length): the
 // numbers on the screen come at these moments.
-const SAID = (process.env.SAID || '0.02,0.1,0.245,0.35,0.51').split(',').map(Number);
+const SAID = (process.env.SAID || '0.01,0.12,0.25,0.385,0.48,0.62').split(',').map(Number);
 
 function edit() {
   const { execFileSync } = require('node:child_process');
@@ -593,14 +593,14 @@ function edit() {
       const i = input('run', 1.0, s.d);
       let chain = `[${i}:v]${norm},boxblur=22:6,eq=brightness=-0.32:saturation=0.8`;
       chain += ',' + dt('Усе це вже в грі', `fontsize=60:fontcolor=${TEAL}:x=(w-text_w)/2:y=190:alpha='min(1,t/0.5)'`);
-      // The numbers come as they are said: nine heroes, 110 items, 40 perks, four endings, 650 lines.
-      const said = [['9', 'героїв', SAID[0]], ['110', 'предметів', SAID[1]], ['40', 'перків', SAID[2]], ['4', 'кінцівки', SAID[3]], ['650', 'озвучених реплік', SAID[4]]];
+      // The numbers come as they are said: nine heroes, 110 items, 51 kinds of furniture, 40 perks, four endings, 650 lines.
+      const said = [['9', 'героїв', SAID[0]], ['110', 'предметів', SAID[1]], ['51', 'видів меблів', SAID[2]], ['40', 'перків', SAID[3]], ['4', 'кінцівки', SAID[4]], ['650', 'озвучених реплік', SAID[5]]];
       said.forEach(([n, label, f], j) => {
-        const cx = 250 + 355 * j;
+        const cx = 185 + 296 * j;
         const t0 = (f * B.b7.dur + (B.b7.start - s.start)).toFixed(2);
         const a = `alpha='min(1,max(0,(t-${t0})/0.45))'`;
-        chain += ',' + dt(n, `fontsize=190:fontcolor=${AMBER}:x=${cx}-text_w/2:y='420+50*(1-min(1,max(0,(t-${t0})/0.45)))':${a}`);
-        chain += ',' + dt(label, `fontsize=44:fontcolor=white:x=${cx}-text_w/2:y='650+50*(1-min(1,max(0,(t-${t0})/0.45)))':${a}`);
+        chain += ',' + dt(n, `fontsize=150:fontcolor=${AMBER}:x=${cx}-text_w/2:y='440+50*(1-min(1,max(0,(t-${t0})/0.45)))':${a}`);
+        chain += ',' + dt(label, `fontsize=40:fontcolor=white:x=${cx}-text_w/2:y='630+50*(1-min(1,max(0,(t-${t0})/0.45)))':${a}`);
       });
       filters.push(`${chain}[${out}]`);
     } else if (s.kind === 'end') {

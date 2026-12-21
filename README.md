@@ -180,6 +180,8 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 
 Для Android встановіть JDK 21 і Android SDK `platforms;android-36`, `build-tools;36.0.0`. Спершу `npm run build` (скрипт APK сам вебзбірку не робить), потім `npm run build:android` або `powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 -SdkPath PATH -JdkPath PATH`. За замовчуванням використовується локальний `.tools/android-sdk`. Скрипт створює перевірений, підписаний тестовим ключем `releases/osbb.apk` без Gradle й звіряє файли гри в APK із вебзбіркою. Браузерні ресурси вбудовані в APK. **Дозволи:** `INTERNET` і `ACCESS_NETWORK_STATE` (лише для гри по мережі), `RECORD_AUDIO` і `MODIFY_AUDIO_SETTINGS` (голосовий чат, мікрофон вмикається лише коли гравець сам натисне кнопку), `VIBRATE`. Одиночна гра й гра вдвох на одному екрані мережі не потребують. Ключ зберігається тільки в ігнорованій `.localkeys`.
 
+Для Windows: `npm run build` і далі `npm run build:desktop`. Скрипт сам ставить Electron в `.desktop-build/tools` (не в залежності проєкту), пакує гру в `releases/desktop/OSBB-End-of-World-win32-x64/` і пише `releases/OSBB-End-of-World-<версія>-win-x64.zip`. Збірка не підписана, тож SmartScreen може попередити при першому запуску. Самоперевірка: `OSBB_SMOKE=<файл> OSBB-End-of-World.exe` записує звіт у файл і завершується з кодом 0, якщо гра відкрилась.
+
 Це інсталяційна тестова збірка. Публікація в Google Play окрема: потрібні власний захищений upload key, Android App Bundle, анкета контенту, сторінка конфіденційності й перевірка на реальному пристрої. Жодних гарантій схвалення магазину не заявляється.
 
 ## Перевірки

@@ -71,7 +71,7 @@
       // Тести й службові скрипти: CommonJS за задумом (`node --test`, запуск з
       // командного рядка), а `test()` з node:test повертає проміс, який раннер
       // чекає сам. Типові правила тут лише шумлять: файли не мають типів.
-      "files": ["tests/**", "scripts/**"],
+      "files": ["tests/**", "scripts/**", "desktop/**"],
       "rules": {
         "typescript/no-require-imports": "off",
         "typescript/no-floating-promises": "off",

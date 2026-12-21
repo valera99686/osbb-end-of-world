@@ -1,0 +1,10 @@
+{
+  "name": "osbb-end-of-world-desktop",
+  "productName": "ОСББ кінця світу",
+  "version": "0.0.0",
+  "description": "ОСББ кінця світу: версія для Windows",
+  "main": "main.cjs",
+  "author": "valera99686",
+  "license": "UNLICENSED",
+  "private": true
+}

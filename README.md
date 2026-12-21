@@ -99,7 +99,7 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 | --- | --- |
 | Опис гри для того, хто її не бачив: концепт, механіка, правила, герої, ціни | [docs/game-description.md](docs/game-description.md) |
 | Путівник гравця (PDF, понад 20 скріншотів з живої гри) | [docs/guide/osbb-putivnyk-gravtsya.pdf](docs/guide/osbb-putivnyk-gravtsya.pdf) |
-| Презентація (20 слайдів з нотатками), сценарій демо, відповіді на питання | [docs/presentation/](docs/presentation/) |
+| Презентація (22 слайди з нотатками), сценарій демо, відповіді на питання | [docs/presentation/](docs/presentation/) |
 | Фінмодель: скільки триває гра, монетизація (пропозиція), ринок і дохід | [docs/finmodel.md](docs/finmodel.md) |
 | Архітектура, збереження, озвучка, як додати ворога чи перк | [docs/architecture.md](docs/architecture.md) |
 | Гра по мережі, чат і голос | [docs/online.md](docs/online.md) |

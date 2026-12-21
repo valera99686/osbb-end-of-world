@@ -15,7 +15,7 @@
 | Перевірки: безпека, телефон і швидкодія | [security-review-0.44.0.md](qa/security-review-0.44.0.md), [android.md](qa/android.md) |
 | Монетизація й економіка: тривалість гри, пропозиція донатів, ринок | [finmodel.md](finmodel.md) |
 | Короткий огляд: відео 2,5 хв із голосом | [osbb-trailer.mp4](https://github.com/valera99686/osbb-end-of-world/releases/download/v1.0.0/osbb-trailer.mp4) (53 МБ, файл у релізі) |
-| Короткий огляд: слайди (20, з нотатками доповідача) | [osbb-presentation.pptx](presentation/osbb-presentation.pptx), [PDF](presentation/osbb-presentation.pdf) |
+| Короткий огляд: слайди (22, з нотатками доповідача; слайди 18–19: план розвитку з пріоритетами і монетизація з трекшеном, для журі) | [osbb-presentation.pptx](presentation/osbb-presentation.pptx), [PDF](presentation/osbb-presentation.pdf) |
 | Дошка завдань (задачі з позначкою [T7]) | https://github.com/orgs/RCSS-DataLab/projects/8 |
 | План робіт: WBS, календар, ризики | [wbs/README.md](wbs/README.md), [ROADMAP.md](ROADMAP.md) |
 | Усі зміни по версіях | [CHANGELOG.md](../CHANGELOG.md) |

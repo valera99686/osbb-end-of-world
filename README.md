@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/valera99686/osbb-end-of-world/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/valera99686/osbb-end-of-world/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/valera99686/osbb-end-of-world/releases/latest"><img alt="Остання версія" src="https://img.shields.io/github/v/release/valera99686/osbb-end-of-world?color=e0a54a&label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F"></a>
-  <img alt="Тести" src="https://img.shields.io/badge/%D1%82%D0%B5%D1%81%D1%82%D0%B8-480%20%D0%B7%D0%B5%D0%BB%D0%B5%D0%BD%D1%96-3fa27a">
+  <img alt="Тести" src="https://img.shields.io/badge/%D1%82%D0%B5%D1%81%D1%82%D0%B8-482%20%D0%B7%D0%B5%D0%BB%D0%B5%D0%BD%D1%96-3fa27a">
   <img alt="Стек" src="https://img.shields.io/badge/React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Canvas-20323b">
   <img alt="Без реклами" src="https://img.shields.io/badge/%D1%80%D0%B5%D0%BA%D0%BB%D0%B0%D0%BC%D0%B8-%D0%BD%D0%B5%D0%BC%D0%B0%D1%94-20323b">
 </p>
@@ -108,7 +108,7 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 | Перевірки перед релізом, доступність, плейтест, телефон і швидкодія | [docs/qa](docs/qa/), [docs/qa/android.md](docs/qa/android.md) |
 | Усі зміни по версіях | [CHANGELOG.md](CHANGELOG.md) |
 
-## Що є в грі (1.0.0)
+## Що є в грі (1.0.1)
 
 ### Кампанія та бій
 
@@ -164,6 +164,7 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 | 0.43 | ще 90 предметів (55 модулів і 35 меблів), частина з мінусом за сильніший плюс; лоток під планом квартир, меблі одразу в квартиру, карта віддає прокрутку сторінці, у грі по мережі камера лише на своєму будинку |
 | 0.44 | 12 нових перків (разом 40), галерея замість кодексу, 10 нових досягнень (разом 58), нік у грі по мережі; безпека: шифрований резервний канал, код кімнати з восьми символів, перевірка всього, що приходить із мережі й зі збереження, захист від збою екрана, CSP |
 | 1.0 | перший повний випуск: код той самий, що в 0.44, оновлено документи, посібник, слайди й матеріали для здачі |
+| 1.0.1 | виправлення за крос-тестом команди T3: дві вкладки не затирають збереження, код кімнати не йде на брокер відкритим текстом, банер про втрачену кімнату зникає й має вигляд помилки, кнопка «Повернутися в кімнату», посилання на сторінці конфіденційності |
 
 Докладно: [CHANGELOG.md](CHANGELOG.md). Посилання на всі частини проєкту зібрано на одній сторінці: [docs/HANDOVER.md](docs/HANDOVER.md).
 
@@ -183,7 +184,7 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 
 ## Перевірки
 
-- `npm test` (480 тестів, близько 10 с), `npm run typecheck`, `npm run lint` (помилок немає; лишилося 56 попереджень про залежності ефектів React). CI на кожен push робить типи, тести й збірку.
+- `npm test` (482 тести, близько 10 с), `npm run typecheck`, `npm run lint` (помилок немає; лишилося 56 попереджень про залежності ефектів React). CI на кожен push робить типи, тести й збірку.
 - `scripts/balance-audit.cjs` і `scripts/coop-bench.cjs` — баланс бою й кооперативу.
 - `scripts/net-e2e.cjs` — два справжніх Chrome через публічний брокер: бій, голосування, події, чат, голос, резервний канал.
 - `scripts/party-e2e.cjs` — три й чотири справжніх Chrome: бій у lockstep (зокрема з босом, `FIGHT=boss LEADER=0:2`), повернення після вильоту, збори ОСББ, голос; відбитки стану всіх гравців збігаються.
@@ -198,7 +199,7 @@ APK збирається окремо (потрібні JDK 21 і Android SDK, �
 ```mermaid
 flowchart LR
   UI["app/ — React-інтерфейс і Canvas"] --> Core["lib/game/ — правила, бій, мережа (без DOM)"]
-  Core --> Tests["tests/ — 480 тестів у Node"]
+  Core --> Tests["tests/ — 482 тести в Node"]
   Core -. "той самий код" .-> Bots["scripts/ — боти: баланс і тривалість гри"]
   UI --> Web["Веб і PWA (GitHub Pages)"]
   UI --> APK["Android APK (WebView)"]

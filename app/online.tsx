@@ -218,7 +218,7 @@ export function OnlinePanel({
             <button type="button" className="primary" onClick={onResume}>
               <LogIn size={18} />
               <span>
-                <b>Продовжити рейд у кімнаті {savedHost.code}</b>
+                <b>Продовжити рейд у кімнаті {formatCode(savedHost.code)}</b>
                 <small>Друзі повернуться на свої місця</small>
               </span>
             </button>
@@ -227,7 +227,7 @@ export function OnlinePanel({
             <button type="button" className="primary" onClick={onRejoin}>
               <LogIn size={18} />
               <span>
-                <b>Повернутися в кімнату {savedRoom.code}</b>
+                <b>Повернутися в кімнату {formatCode(savedRoom.code)}</b>
                 <small>Твоє місце й будинок чекають</small>
               </span>
             </button>

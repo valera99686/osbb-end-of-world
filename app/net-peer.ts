@@ -12,11 +12,18 @@ import {
   type Msg,
   type VoiceLink,
 } from '@/lib/game/net';
+import { deriveRoom } from '@/lib/game/relay-crypto';
 import { savedRelay } from './relay';
 import { MAX_LINKS, joinRelay, listenRelay, type RelayHandle } from './relay-link';
 
 // Keeps our rooms apart from any other program using the same broker.
 const PREFIX = 'osbb17-';
+// A room's name on the broker. The code is the room's secret (the relay's key
+// is made from it), so the broker gets only the tag made from the code, the
+// same one that names the relay's topics, and never the code itself.
+async function peerName(code: string): Promise<string> {
+  return PREFIX + (await deriveRoom(code)).tag;
+}
 // How long a direct connection gets before the relay joins in, and how long
 // the whole attempt may take.
 const DIRECT_WAIT = 7000;
@@ -187,12 +194,14 @@ export async function createRoom(
       else relay = handle;
     });
   };
-  const attempt = (tries: number) => {
+  const attempt = async (tries: number) => {
     // The old name may still be held by the broker for a few seconds after the
     // page that had it was closed.
     const again = !!wanted && tries < RESUME_TRIES;
     const code = again ? wanted : makeCode();
-    const p = new PeerCtor(PREFIX + code, options());
+    const name = await peerName(code);
+    if (closed) return;
+    const p = new PeerCtor(name, options());
     peer = p;
     // Without the PeerJS broker there are no direct connections, but the relay
     // can still carry a room.
@@ -248,10 +257,12 @@ export async function createRoom(
       const type = (e as { type?: string }).type;
       if (type === 'unavailable-id' && again) {
         p.destroy();
-        window.setTimeout(() => !closed && attempt(tries + 1), RESUME_EVERY);
+        window.setTimeout(() => {
+          if (!closed) void attempt(tries + 1);
+        }, RESUME_EVERY);
       } else if (type === 'unavailable-id' && tries < RESUME_TRIES + 6) {
         p.destroy();
-        attempt(tries + 1);
+        void attempt(tries + 1);
       } else if (!p.open && type !== 'peer-unavailable') offline();
       // A lost connection to the broker is not the room's end: it is
       // taken back (above), and the relay carries the room meanwhile.
@@ -280,7 +291,7 @@ export async function createRoom(
     const code = makeCode();
     on.code(code);
     listen(code);
-  } else attempt(0);
+  } else void attempt(0);
   return {
     close() {
       closed = true;
@@ -372,12 +383,12 @@ export async function joinRoom(
       } else directFailed();
     });
     p.on('open', () => {
-      const conn = p.connect(PREFIX + code, {
-        reliable: true,
-        serialization: 'json',
+      void peerName(code).then((name) => {
+        if (finished) return;
+        const conn = p.connect(name, { reliable: true, serialization: 'json' });
+        conn.on('open', () => win(new PeerLink(conn, p)));
+        conn.on('error', directFailed);
       });
-      conn.on('open', () => win(new PeerLink(conn, p)));
-      conn.on('error', directFailed);
     });
   }
   return {

@@ -78,6 +78,7 @@ import {
   Crown,
   Lock,
   Check,
+  AlertTriangle,
   Skull,
   Plus,
   RefreshCw,
@@ -298,6 +299,23 @@ function revealCue(cards: { rarity: number; fresh: boolean }[]) {
   const rare = cards.findIndex((c) => c.rarity === 3 || c.fresh);
   return rare >= 0 ? { kind: 'rare' as const, at: rare * 140 + 240 } : null;
 }
+// A profile that has not seen the prologue starts in it.
+function prologueFirst(meta: Meta): Meta {
+  return {
+    ...meta,
+    sceneProgress:
+      meta.sceneProgress ??
+      (!meta.scenesSeen.includes('prologue')
+        ? { id: 'prologue', index: 0 }
+        : null),
+  };
+}
+// Notices that report a failure are drawn as a warning, not as the green tick of
+// good news. The ones about a lost room are also dropped once a room is joined.
+const TROUBLE =
+  /^(Збереження пошкоджено|Сховище браузера|Не вдалося|Зв’язок із кімнатою втрачено|Кімната більше не приймає)/;
+const ROOM_LOST =
+  /^(Зв’язок із кімнатою втрачено|Не вдалося повернутися в кімнату|Кімната більше не приймає)/;
 export default function Game() {
   const [meta, setMeta] = useState<Meta>(initialMeta),
     [run, setRun] = useState<Run | null>(null),
@@ -387,6 +405,9 @@ export default function Game() {
     [native, setNative] = useState(false),
     [sceneQueue, setSceneQueue] = useState<string[]>([]);
   const audio = useRef<AudioEngine | null>(null);
+  // The text of the save this tab last read or wrote: when the storage holds
+  // something else, another tab has written since.
+  const synced = useRef<string | null>(null);
   if (!audio.current) audio.current = new AudioEngine();
   const roomHandle = useRef<{ close(): void } | null>(null);
   const metaRef = useRef(meta);
@@ -455,15 +476,9 @@ export default function Game() {
       window.history.replaceState(null, '', window.location.pathname);
     try {
       setHasProfileBackup(!!localStorage.getItem(PROFILE_BACKUP_KEY));
-      const s = readSave(localStorage.getItem(SAVE_KEY));
-      let loaded: Meta = {
-        ...s.meta,
-        sceneProgress:
-          s.meta.sceneProgress ??
-          (!s.meta.scenesSeen.includes('prologue')
-            ? { id: 'prologue', index: 0 }
-            : null),
-      };
+      synced.current = localStorage.getItem(SAVE_KEY);
+      const s = readSave(synced.current);
+      let loaded: Meta = prologueFirst(s.meta);
       let loadedRun = s.run;
       // Home-screen shortcuts from the web app manifest.
       if (shortcut === 'continue' && loadedRun) {
@@ -520,13 +535,49 @@ export default function Game() {
     if (!ready) return;
     audio.current!.enabled = meta.sound;
     try {
-      localStorage.setItem(SAVE_KEY, saveData(meta, run));
+      // A tab in the background that is behind the storage would write its old
+      // copy over the newer one; it waits until it is in front and has caught up.
+      if (
+        document.visibilityState !== 'visible' &&
+        localStorage.getItem(SAVE_KEY) !== synced.current
+      )
+        return;
+      const text = saveData(meta, run);
+      localStorage.setItem(SAVE_KEY, text);
+      synced.current = text;
     } catch {
       setNotice(
         'Не вдалося записати прогрес. Перевір вільне місце або налаштування браузера.',
       );
     }
   }, [meta, run, ready]);
+  // Two tabs of the game keep their own copy of one save. A tab that comes to
+  // the front takes what the other has written, but only on the main screen:
+  // a raid, a workshop or an online seat in it is newer than the other tab's copy.
+  useEffect(() => {
+    if (!ready) return;
+    const catchUp = () => {
+      if (document.visibilityState !== 'visible' || screen !== 'hub') return;
+      try {
+        const text = localStorage.getItem(SAVE_KEY);
+        if (text === null || text === synced.current) return;
+        const s = readSave(text);
+        if (s.error) return;
+        synced.current = text;
+        setMeta(prologueFirst(s.meta));
+        setRun(s.run);
+      } catch {
+        // The storage is not readable; the tab goes on with what it has.
+      }
+    };
+    catchUp();
+    document.addEventListener('visibilitychange', catchUp);
+    window.addEventListener('focus', catchUp);
+    return () => {
+      document.removeEventListener('visibilitychange', catchUp);
+      window.removeEventListener('focus', catchUp);
+    };
+  }, [ready, screen]);
   useEffect(() => {
     audio.current!.setVolumes(meta.settings);
     const root = document.documentElement;
@@ -891,6 +942,8 @@ export default function Game() {
             at: Date.now(),
           });
         setRejoin(null);
+        // The way back that failed before is not news any more.
+        setNotice((n) => (ROOM_LOST.test(n) ? '' : n));
       } else if (net.phase === 'closed') {
         // The link went: the seat is kept, and the way back is tried at once.
         const room = loadGuestRoom(APP_VERSION);
@@ -1917,8 +1970,15 @@ export default function Game() {
         </div>
       </header>
       {notice && run?.page !== 'combat' && (
-        <div className="notice" role="status">
-          <Check size={16} />
+        <div
+          className={TROUBLE.test(notice) ? 'notice bad' : 'notice'}
+          role={TROUBLE.test(notice) ? 'alert' : 'status'}
+        >
+          {TROUBLE.test(notice) ? (
+            <AlertTriangle size={16} />
+          ) : (
+            <Check size={16} />
+          )}
           <span>{notice}</span>
           <button
             aria-label="Закрити повідомлення"

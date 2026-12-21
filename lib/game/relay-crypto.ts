@@ -30,7 +30,24 @@ export interface Room {
   open(topic: string, sealed: string): Promise<string | null>;
 }
 
-export async function deriveRoom(code: string): Promise<Room> {
+// One room is asked for several times in a row (its name on the PeerJS broker,
+// the relay's topics, a resumed room trying again), and each time costs
+// 200 000 rounds, so the last few are kept.
+const derived = new Map<string, Promise<Room>>();
+const KEPT = 4;
+
+export function deriveRoom(code: string): Promise<Room> {
+  let room = derived.get(code);
+  if (!room) {
+    room = derive(code);
+    derived.set(code, room);
+    if (derived.size > KEPT) derived.delete(derived.keys().next().value!);
+    room.catch(() => derived.delete(code));
+  }
+  return room;
+}
+
+async function derive(code: string): Promise<Room> {
   const material = await crypto.subtle.importKey(
     'raw',
     encoder.encode(code),

@@ -324,6 +324,21 @@ test('A room on a public broker is sealed: the same code opens it, nothing else 
   );
 });
 
+test('A room is worked out once while it is in use: its broker name, the relay and a resume share it', () => {
+  assert.equal(C.deriveRoom('QRSTV'), C.deriveRoom('QRSTV'));
+  assert.notEqual(C.deriveRoom('QRSTV'), C.deriveRoom('QRSTW'));
+});
+
+test('The privacy page leads back to the game, not to the root of the host', () => {
+  const html = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', 'public', 'privacy.html'),
+    'utf8',
+  );
+  assert.doesNotMatch(html, /href="\/"/, 'a link to / lands on the user site, a 404');
+  assert.match(html, /<a href="index\.html">/);
+  assert.match(html, /відбитком коду/, 'it says what the broker gets instead of the code');
+});
+
 test('A sealed message is bound to its topic and refuses to be changed or made up', async () => {
   const room = await C.deriveRoom('KLMNP');
   const sealed = await room.seal('osbb18/x/up', 'hello');

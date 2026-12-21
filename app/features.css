@@ -1974,6 +1974,11 @@ html[data-cvd='tritan'] {
   gap: 10px;
   text-align: left;
 }
+/* The title and the line under it stand one above the other, not run together. */
+.online-back .primary > span {
+  display: grid;
+  gap: 2px;
+}
 .rejoin-note {
   position: fixed;
   top: 10px;

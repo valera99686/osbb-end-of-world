@@ -380,6 +380,11 @@ button {
   color: #c7e1cf;
   font-size: calc(14px * var(--text-scale, 1));
 }
+.notice.bad {
+  border-bottom-color: #a5504670;
+  background: #3a2020;
+  color: #f0cdc7;
+}
 .notice > svg {
   flex-shrink: 0;
 }
